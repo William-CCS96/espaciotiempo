@@ -588,12 +588,15 @@ addEventListener("scroll", spy, {passive:true}); spy();
     size(); addEventListener("resize", size);
     let items = [], raf = 0, last = 0;
     function loop(now){
-      const dt = Math.min((now-last)/1000, .05); last = now;
-      c.clearRect(0,0,innerWidth,innerHeight);
-      items = items.filter(it => it(c, dt));
-      if(items.length) raf = requestAnimationFrame(loop); else { raf = 0; c.clearRect(0,0,innerWidth,innerHeight); }
+      // dt nunca negativo: el primer cuadro puede traer una marca de tiempo anterior a la del clic
+      const dt = last ? Math.max(0, Math.min((now-last)/1000, .05)) : 0; last = now;
+      try{
+        c.clearRect(0,0,innerWidth,innerHeight);
+        items = items.filter(it => it(c, dt));
+      }catch(e){ items = []; }
+      if(items.length) raf = requestAnimationFrame(loop); else { raf = 0; last = 0; c.clearRect(0,0,innerWidth,innerHeight); }
     }
-    function add(it){ items.push(it); if(!raf){ last = performance.now(); raf = requestAnimationFrame(loop); } }
+    function add(it){ items.push(it); if(!raf){ last = 0; raf = requestAnimationFrame(loop); } }
     return {
       star(){
         if(reduce) return;
@@ -602,7 +605,7 @@ addEventListener("scroll", spy, {passive:true}); spy();
         let t = 0;
         add((g, dt) => {
           t += dt; const u = t/dur; if(u > 1) return false;
-          const x = x0+dx*u, y = y0+dy*u, a = Math.sin(Math.PI*u)**.6, L = 240;
+          const x = x0+dx*u, y = y0+dy*u, a = Math.max(0, Math.sin(Math.PI*u))**.6, L = 240;
           const grad = g.createLinearGradient(x,y,x-vx*L,y-vy*L);
           grad.addColorStop(0,"rgba(190,245,255,"+(.9*a)+")"); grad.addColorStop(1,"rgba(18,214,203,0)");
           g.strokeStyle = grad; g.lineWidth = 2.6; g.lineCap = "round";
