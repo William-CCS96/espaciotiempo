@@ -79,6 +79,14 @@ button:hover{border-color:var(--teal)}
 .q button.ok{animation:pop .5s}
 @keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
 @keyframes pop{40%{transform:scale(1.03)}}
+main.quake{animation:quake .55s}
+@keyframes quake{10%{transform:translate(-9px,5px)}20%{transform:translate(8px,-6px)}30%{transform:translate(-7px,-4px)}40%{transform:translate(6px,6px)}55%{transform:translate(-4px,3px)}75%{transform:translate(3px,-2px)}100%{transform:none}}
+.credits{border:1px solid var(--line);border-radius:14px;padding:18px 20px;background:var(--panel);margin-top:28px}
+.credits h3{margin:0 0 8px}
+.credits p{margin:0 0 .9em}
+.credits .who{font-size:1.1rem;color:var(--text)}
+.credits .fine{color:var(--muted);font-size:13px;margin:0}
+@media (prefers-reduced-motion:reduce){main.quake{animation:none}}
 .q .fb{font:14px/1.5 system-ui,sans-serif;color:var(--muted);margin-top:6px;min-height:1px}
 footer{padding:40px 0 80px;color:var(--muted);font:14px/1.7 system-ui,sans-serif}
 footer li{margin-bottom:6px}
@@ -266,7 +274,16 @@ footer li{margin-bottom:6px}
     <li>Brian Greene, <em>El tejido del cosmos</em>.</li>
     <li>Colaboración LIGO–Virgo, observación de ondas gravitacionales de una fusión de agujeros negros binarios (2016), <em>Physical Review Letters</em>.</li>
   </ul>
-  <p>Proyecto final de Partículas y Cosmología, Universidad Nacional de Colombia. Las simulaciones son ilustrativas y simplificadas; los valores numéricos son aproximados.</p>
+  <p>Las simulaciones son ilustrativas y simplificadas; los valores numéricos son aproximados.</p>
+
+  <section class="credits" aria-label="Créditos">
+    <h3>Créditos</h3>
+    <p class="who"><b>William Camilo Correa Sandoval</b><br>
+      Semestre 2026-II · Asignatura: Partículas y Cosmología<br>
+      Universidad Nacional de Colombia</p>
+    <p>Las ideas, el enfoque y la dirección creativa de este proyecto son originales de William Camilo Correa Sandoval. El proceso de codificación y despliegue del sitio se realizó junto con Claude Code.</p>
+    <p class="fine">Creado y editado con Claude Code, modelo Claude Sonnet 5.5.</p>
+  </section>
 </div></footer>
 
 <script>
@@ -598,41 +615,80 @@ addEventListener("scroll", spy, {passive:true}); spy();
     }
     function add(it){ items.push(it); if(!raf){ last = 0; raf = requestAnimationFrame(loop); } }
     return {
-      star(){
+      star(bx,by){
         if(reduce) return;
-        const W = innerWidth, H = innerHeight, x0 = -120, y0 = 30 + Math.random()*H*.3;
-        const dx = W+260, dy = dx*.38, len = Math.hypot(dx,dy), vx = dx/len, vy = dy/len, dur = 1.6;
-        let t = 0;
-        add((g, dt) => {
-          t += dt; const u = t/dur; if(u > 1) return false;
-          const x = x0+dx*u, y = y0+dy*u, a = Math.max(0, Math.sin(Math.PI*u))**.6, L = 240;
-          const grad = g.createLinearGradient(x,y,x-vx*L,y-vy*L);
-          grad.addColorStop(0,"rgba(190,245,255,"+(.9*a)+")"); grad.addColorStop(1,"rgba(18,214,203,0)");
-          g.strokeStyle = grad; g.lineWidth = 2.6; g.lineCap = "round";
-          g.beginPath(); g.moveTo(x,y); g.lineTo(x-vx*L,y-vy*L); g.stroke();
-          const gl = g.createRadialGradient(x,y,0,x,y,16);
-          gl.addColorStop(0,"rgba(255,255,255,"+a+")"); gl.addColorStop(1,"rgba(120,235,255,0)");
-          g.fillStyle = gl; g.beginPath(); g.arc(x,y,16,0,7); g.fill();
-          return true;
+        const W = innerWidth, H = innerHeight;
+        // tres estrellas fugaces con estela ancha y chispas
+        [{d:0,y:.05+Math.random()*.12,s:1},{d:.2,y:.24+Math.random()*.16,s:.72},{d:.38,y:.06+Math.random()*.1,s:.55}].forEach(cf => {
+          let t = -cf.d; const x0 = -180, y0 = H*cf.y, dx = W+400, dy = dx*.36, len = Math.hypot(dx,dy),
+              vx = dx/len, vy = dy/len, dur = 1.5, L = 480*cf.s, hr = 34*cf.s, sparks = [];
+          add((g, dt) => {
+            t += dt; if(t < 0) return true; const u = t/dur; if(u > 1) return false;
+            const x = x0+dx*u, y = y0+dy*u, a = Math.max(0, Math.sin(Math.PI*u))**.5;
+            const grad = g.createLinearGradient(x,y,x-vx*L,y-vy*L);
+            grad.addColorStop(0,"rgba(225,255,255,"+a+")"); grad.addColorStop(.35,"rgba(18,240,225,"+(.6*a)+")"); grad.addColorStop(1,"rgba(18,214,203,0)");
+            g.lineCap = "round"; g.strokeStyle = grad;
+            g.globalAlpha = .35; g.lineWidth = 11*cf.s; g.beginPath(); g.moveTo(x,y); g.lineTo(x-vx*L,y-vy*L); g.stroke();
+            g.globalAlpha = 1; g.lineWidth = 4*cf.s; g.beginPath(); g.moveTo(x,y); g.lineTo(x-vx*L,y-vy*L); g.stroke();
+            const gl = g.createRadialGradient(x,y,0,x,y,hr);
+            gl.addColorStop(0,"rgba(255,255,255,"+a+")"); gl.addColorStop(.3,"rgba(160,250,255,"+(.7*a)+")"); gl.addColorStop(1,"rgba(18,214,203,0)");
+            g.fillStyle = gl; g.beginPath(); g.arc(x,y,hr,0,7); g.fill();
+            g.strokeStyle = "rgba(255,255,255,"+(.8*a)+")"; g.lineWidth = 1.5;
+            g.beginPath(); g.moveTo(x-hr*.9,y); g.lineTo(x+hr*.9,y); g.moveTo(x,y-hr*.9); g.lineTo(x,y+hr*.9); g.stroke();
+            if(sparks.length < 70) sparks.push({x:x-vx*12, y:y-vy*12, vx:(Math.random()-.5)*70, vy:(Math.random()-.5)*70+30, l:1});
+            for(let k=sparks.length-1;k>=0;k--){ const s = sparks[k]; s.x += s.vx*dt; s.y += s.vy*dt; s.l -= dt*1.5;
+              if(s.l <= 0){ sparks.splice(k,1); continue; }
+              g.fillStyle = "rgba(200,255,250,"+(s.l*.9)+")"; g.beginPath(); g.arc(s.x,s.y,1+2*s.l,0,7); g.fill(); }
+            return true;
+          });
         });
+        // brillo verde en los bordes de la pantalla
+        let tv = 0;
+        add((g, dt) => {
+          tv += dt; const u = tv/1.1; if(u > 1) return false;
+          const gv = g.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.75);
+          gv.addColorStop(0,"rgba(55,214,122,0)"); gv.addColorStop(1,"rgba(55,214,122,"+(.30*Math.sin(Math.PI*u))+")");
+          g.fillStyle = gv; g.fillRect(0,0,W,H); return true;
+        });
+        // celebración sobre la respuesta
+        if(bx !== undefined){
+          const cols = ["120,255,190","18,240,225","255,230,140","255,255,255"];
+          const ps = Array.from({length:46}, () => { const a = Math.random()*6.283, s = 90+Math.random()*340;
+            return {x:bx, y:by, vx:Math.cos(a)*s, vy:Math.sin(a)*s-80, col:cols[(Math.random()*4)|0], r:1.8+Math.random()*3}; });
+          let tb = 0;
+          add((g, dt) => {
+            tb += dt; const u = tb/1.2; if(u > 1) return false;
+            g.strokeStyle = "rgba(120,255,190,"+(.8*(1-u))+")"; g.lineWidth = 4*(1-u)+1;
+            g.beginPath(); g.arc(bx,by,10+150*Math.sqrt(u),0,7); g.stroke();
+            for(const p of ps){ p.vx *= 1-2.2*dt; p.vy = p.vy*(1-2.2*dt)+160*dt; p.x += p.vx*dt; p.y += p.vy*dt;
+              g.fillStyle = "rgba("+p.col+","+(1-u)+")"; g.beginPath(); g.arc(p.x,p.y,p.r*(1-u*.5),0,7); g.fill(); }
+            return true;
+          });
+        }
       },
       boom(x,y){
         if(reduce) return;
-        const cols = ["255,107,129","255,180,84","255,230,190"];
-        const ps = Array.from({length:30}, () => { const a = Math.random()*6.283, s = 80+Math.random()*220;
-          return {x, y, vx:Math.cos(a)*s, vy:Math.sin(a)*s, col:cols[(Math.random()*3)|0], r:1.5+Math.random()*2.2}; });
-        let t = 0; const dur = .9;
+        const W = innerWidth, H = innerHeight, fire = ["255,240,200","255,200,90","255,120,50","255,70,70"], ps = [];
+        for(let i=0;i<90;i++){ const a = Math.random()*6.283, s = 140+Math.random()*520;
+          ps.push({x, y, vx:Math.cos(a)*s, vy:Math.sin(a)*s, col:fire[(Math.random()*4)|0], r:2+Math.random()*3.5, life:.6+Math.random()*.8, g:280, smoke:false}); }
+        for(let i=0;i<22;i++){ const a = Math.random()*6.283, s = 30+Math.random()*170;
+          ps.push({x, y, vx:Math.cos(a)*s, vy:Math.sin(a)*s-40, col:"70,60,66", r:8+Math.random()*10, life:1.1+Math.random()*.5, g:-30, smoke:true}); }
+        const mainEl = document.querySelector("main");
+        if(mainEl){ mainEl.classList.remove("quake"); void mainEl.offsetWidth; mainEl.classList.add("quake"); setTimeout(() => mainEl.classList.remove("quake"), 560); }
+        let t = 0; const dur = 1.6;
         add((g, dt) => {
-          t += dt; const u = t/dur; if(u > 1) return false;
-          g.strokeStyle = "rgba(255,160,120,"+(.7*(1-u))+")"; g.lineWidth = 2;
-          g.beginPath(); g.arc(x,y,8+60*u,0,7); g.stroke();
-          const fl = g.createRadialGradient(x,y,0,x,y,26*(1-u)+4);
-          fl.addColorStop(0,"rgba(255,240,210,"+(.9*(1-u))+")"); fl.addColorStop(1,"rgba(255,107,129,0)");
-          g.fillStyle = fl; g.beginPath(); g.arc(x,y,26*(1-u)+4,0,7); g.fill();
-          for(const p of ps){
-            p.x += p.vx*dt; p.y += p.vy*dt; p.vx *= .95; p.vy = p.vy*.95 + 120*dt;
-            g.fillStyle = "rgba("+p.col+","+(1-u)+")"; g.beginPath(); g.arc(p.x,p.y,p.r*(1-u*.5),0,7); g.fill();
-          }
+          t += dt; if(t > dur) return false;
+          if(t < .45){ const f = 1-t/.45; g.fillStyle = "rgba(255,90,60,"+(.34*f*f)+")"; g.fillRect(0,0,W,H); }   // destello de pantalla
+          if(t < .5){ const u = t/.5, R = 26+130*u, fb = g.createRadialGradient(x,y,0,x,y,R);                     // bola de fuego
+            fb.addColorStop(0,"rgba(255,255,230,"+(1-u)+")"); fb.addColorStop(.35,"rgba(255,190,80,"+(.85*(1-u))+")"); fb.addColorStop(1,"rgba(255,60,60,0)");
+            g.fillStyle = fb; g.beginPath(); g.arc(x,y,R,0,7); g.fill(); }
+          [0,.12].forEach((d,i) => { const u = (t-d)/.9; if(u < 0 || u > 1) return;                                // ondas de choque
+            g.strokeStyle = "rgba("+(i ? "255,200,120" : "255,110,90")+","+(.85*(1-u))+")"; g.lineWidth = 6*(1-u)+1;
+            g.beginPath(); g.arc(x,y,14+260*Math.sqrt(u),0,7); g.stroke(); });
+          for(const p of ps){ const k = Math.max(0, 1-t/p.life); if(k <= 0) continue;
+            p.vx *= 1-2*dt; p.vy = p.vy*(1-2*dt)+p.g*dt; p.x += p.vx*dt; p.y += p.vy*dt;
+            if(p.smoke){ g.fillStyle = "rgba("+p.col+","+(.35*k)+")"; g.beginPath(); g.arc(p.x,p.y,p.r*(1+(1-k)*1.6),0,7); g.fill(); }
+            else { g.fillStyle = "rgba("+p.col+","+k+")"; g.beginPath(); g.arc(p.x,p.y,p.r*(.4+.6*k),0,7); g.fill(); } }
           return true;
         });
       }
@@ -667,7 +723,8 @@ addEventListener("scroll", spy, {passive:true}); spy();
         if(answered) return; answered = true; done++;
         const right = i === item.a; if(right) ok++;
         b.classList.add(right?"ok":"bad");
-        if(right) fx.star(); else { const rc = b.getBoundingClientRect(); fx.boom(rc.left+rc.width/2, rc.top+rc.height/2); b.classList.add("shake"); }
+        const rc = b.getBoundingClientRect(), cx = rc.left+rc.width/2, cy = rc.top+rc.height/2;
+        if(right) fx.star(cx, cy); else { fx.boom(cx, cy); b.classList.add("shake"); }
         if(!right) d.querySelectorAll("button")[item.a].classList.add("ok");
         fb.textContent = (right?"Correcto. ":"No exactamente. ") + item.f;
         if(done === Q.length) $("score").textContent = "Resultado: "+ok+" de "+Q.length+".";
