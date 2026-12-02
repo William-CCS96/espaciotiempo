@@ -203,6 +203,7 @@ footer li{margin-bottom:6px}
   <div class="lab">
     <h4>Laboratorio 4 · Cerca de un agujero negro</h4>
     <p class="sub">Para un observador quieto a distancia r de un agujero negro sin rotación, su reloj marca √(1 − r<sub>s</sub>/r) veces el tiempo de alguien lejano. r<sub>s</sub> es el radio de Schwarzschild, el del horizonte de eventos.</p>
+    <canvas id="c4" height="300" aria-label="Agujero negro, luz que se estira al escapar y dos relojes que marchan a ritmos distintos"></canvas>
     <div class="row">
       <label>Distancia al centro: <output id="o4"></output>
         <input id="s4" type="range" min="1.01" max="20" step="0.01" value="3"></label>
@@ -440,6 +441,79 @@ addEventListener("scroll", spy, {passive:true}); spy();
       min.toFixed(1)+" minutos</b>."+(x<1.1?" Muy cerca del horizonte, el tiempo visto desde fuera casi se detiene.":"");
   }
   s.oninput = upd; upd();
+
+  /* gráfico animado: agujero negro, luz estirada y dos relojes */
+  const cv = $("c4"); let V, t = 0, last = null;
+  function size(){ V = fit(cv); } size(); addEventListener("resize", size);
+  const lerp = (a,b,u) => a + (b-a)*u;
+  function clock(g, x, y, R, ang, col, label, rate){
+    g.fillStyle = "#12151a"; g.strokeStyle = col; g.lineWidth = 2;
+    g.beginPath(); g.arc(x,y,R,0,7); g.fill(); g.stroke();
+    for(let i=0;i<12;i++){ const a = i*Math.PI/6; g.beginPath();
+      g.moveTo(x+Math.sin(a)*(R-6), y-Math.cos(a)*(R-6)); g.lineTo(x+Math.sin(a)*(R-2), y-Math.cos(a)*(R-2)); g.stroke(); }
+    g.lineWidth = 3; g.beginPath(); g.moveTo(x,y); g.lineTo(x+Math.sin(ang)*(R-9), y-Math.cos(ang)*(R-9)); g.stroke();
+    g.fillStyle = col; g.beginPath(); g.arc(x,y,3,0,7); g.fill();
+    g.fillStyle = "#9aa3ad"; g.font = "12px system-ui"; g.textAlign = "center";
+    g.fillText(label, x, y+R+16); g.fillStyle = "#e8eaed"; g.fillText(rate, x, y+R+31);
+  }
+  function frame(now){
+    if(last === null) last = now;
+    const dt = Math.min((now-last)/1000, .05); last = now;
+    const rect = cv.getBoundingClientRect();
+    if(rect.bottom < 0 || rect.top > innerHeight){ requestAnimationFrame(frame); return; }  // no dibujar fuera de pantalla
+    if(!reduce) t += dt;
+    const x = +s.value, f = Math.sqrt(1-1/x);
+    const {g,w,h} = V; g.clearRect(0,0,w,h);
+    const sceneH = 150, cy = 78, R0 = Math.max(14, Math.min(26, (w-130)/6.6));
+    const bx = 14 + R0*1.9;
+    // estrellas de fondo
+    g.fillStyle = "rgba(200,225,255,.35)";
+    for(let i=0;i<26;i++){ g.beginPath(); g.arc((i*97.3)%w, (i*53.7)%sceneH, 1, 0, 7); g.fill(); }
+    // disco de acreción (girando) y halo
+    const halo = g.createRadialGradient(bx,cy,R0,bx,cy,R0*2.6);
+    halo.addColorStop(0,"rgba(255,180,84,.55)"); halo.addColorStop(1,"rgba(255,180,84,0)");
+    g.fillStyle = halo; g.beginPath(); g.arc(bx,cy,R0*2.6,0,7); g.fill();
+    for(let k=0;k<3;k++){
+      g.strokeStyle = "rgba(255,"+(150+k*35)+",90,"+(.55-k*.14)+")"; g.lineWidth = 2.2-k*.5;
+      g.beginPath(); g.ellipse(bx,cy,R0*(1.55+k*.35),R0*(.38+k*.09),0,0,7); g.stroke();
+    }
+    // partículas del disco
+    for(let i=0;i<14;i++){
+      const a = t*(1.4 + (i%3)*.4) + i*1.7, rr = R0*(1.5 + (i%3)*.35);
+      g.fillStyle = "rgba(255,210,140,.85)"; g.beginPath(); g.arc(bx+Math.cos(a)*rr, cy+Math.sin(a)*rr*.27, 1.6, 0, 7); g.fill();
+    }
+    g.fillStyle = "#000"; g.strokeStyle = "#ffb454"; g.lineWidth = 1.5;
+    g.beginPath(); g.arc(bx,cy,R0,0,7); g.fill(); g.stroke();
+    g.fillStyle = "#9aa3ad"; g.font = "11px system-ui"; g.textAlign = "center";
+    g.fillText("horizonte", bx, cy+R0+14);
+    // observador a distancia x·r_s (escala logarítmica para que quepa)
+    const ox = Math.min(w-110, bx + R0*(1 + 1.6*Math.log(x)) + R0*0.2);
+    g.strokeStyle = "rgba(255,255,255,.25)"; g.setLineDash([3,5]); g.lineWidth = 1;
+    g.beginPath(); g.moveTo(bx+R0,cy); g.lineTo(ox,cy); g.stroke(); g.setLineDash([]);
+    g.fillStyle = "#6aa8ff"; g.shadowColor = "#6aa8ff"; g.shadowBlur = 10;
+    g.beginPath(); g.arc(ox,cy,6,0,7); g.fill(); g.shadowBlur = 0;
+    g.fillStyle = "#9aa3ad"; g.fillText("tú", ox, cy-14);
+    // luz que escapa hacia un observador lejano: la longitud de onda crece
+    const ex = w-14, lam0 = 12, lamF = Math.min(lam0/f, 190);
+    let phase = -t*7, px = ox+8, prev = null;
+    for(let xx = px; xx <= ex; xx += 2){
+      const u = (xx-px)/(ex-px), lam = lerp(lam0, lamF, u*u*(3-2*u)), amp = 13*(1-.35*u);
+      phase += 2*Math.PI*2/lam;
+      const yy = cy + Math.sin(phase)*amp;
+      const rr = Math.round(lerp(106,255,u)), gg = Math.round(lerp(168,90,u)), bb = Math.round(lerp(255,90,u));
+      if(prev){ g.strokeStyle = "rgb("+rr+","+gg+","+bb+")"; g.lineWidth = 2; g.beginPath(); g.moveTo(prev[0],prev[1]); g.lineTo(xx,yy); g.stroke(); }
+      prev = [xx,yy];
+    }
+    g.fillStyle = "#9aa3ad"; g.textAlign = "right";
+    g.fillText("luz azul al salir  →  se estira y enrojece (λ × "+(lamF/lam0 >= 15.9 ? "≥15" : (1/f).toFixed(1))+")", w-10, sceneH-6);
+    // relojes
+    const cr = 34, cyk = 200;
+    const base = t*2*Math.PI/6;
+    clock(g, w*0.3, cyk, cr, base, "#12d6cb", "Lejos del agujero", "ritmo 1,00");
+    clock(g, w*0.7, cyk, cr, base*f, "#ffb454", "A tu distancia", "ritmo "+f.toFixed(2).replace(".",","));
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
 })();
 
 /* ---------- LAB 5: expansión ---------- */
