@@ -547,7 +547,7 @@ addEventListener("scroll", spy, {passive:true}); spy();
     let t = "";
     if(sel >= 0){
       const p = gal[sel], chi = Math.hypot(p.x,p.y)*UNIT, d = chi*a, v = 21.5*chi; // H0≈70 km/s/Mpc ≈21,5 km/s/Mly
-      t += "Galaxia seleccionada: distancia hoy ≈ <b>"+chi.toFixed(0)+" Mly</b>; ahora ≈ <b>"+d.toFixed(0)+" Mly</b>. Velocidad de alejamiento hoy (v = H₀·d) ≈ <b>"+v.toLocaleString("es")+" km/s</b>. ";
+      t += "Galaxia seleccionada: distancia hoy ≈ <b>"+chi.toFixed(0)+" Mly</b>; ahora ≈ <b>"+d.toFixed(0)+" Mly</b>. Velocidad de alejamiento hoy (v = H₀·d) ≈ <b>"+Math.round(v).toLocaleString("es")+" km/s</b>. ";
     }
     t += a < 1 ? "Luz emitida cuando el universo tenía este tamaño llega hoy con corrimiento al rojo <b>z = "+(1/a-1).toFixed(2)+"</b>."
                : (a>1 ? "Esto es un universo futuro, más grande que el actual." : "Este es el universo de hoy (a = 1).");
