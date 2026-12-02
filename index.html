@@ -1,0 +1,666 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espaciotiempo: un solo tejido</title>
+<meta name="description" content="Blog interactivo de divulgación: cómo espacio y tiempo dejaron de ser escenarios separados y pasaron a ser un solo tejido dinámico.">
+<style>
+:root{
+  --bg:#0e1013; --panel:#171a20; --panel2:#1e222a; --line:#2a2f39;
+  --text:#e8eaed; --muted:#9aa3ad; --teal:#12d6cb; --teal-d:#0b8f88;
+  --amber:#ffb454; --rose:#ff6b81; --blue:#6aa8ff;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.7 Georgia,"Times New Roman",serif}
+a{color:var(--teal)}
+.wrap{max-width:820px;margin:0 auto;padding:0 16px}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+header.hero,main,footer{position:relative;z-index:1}
+#prog{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--teal),var(--blue),var(--amber));z-index:30}
+#hud{position:fixed;right:14px;bottom:14px;z-index:20;font:600 12px/1.4 system-ui,sans-serif;color:var(--muted);background:rgba(23,26,32,.85);border:1px solid var(--line);border-radius:10px;padding:8px 12px;backdrop-filter:blur(6px);max-width:200px}
+#hud b{color:var(--teal);display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+header.hero{padding:96px 0 64px;border-bottom:1px solid var(--line);
+  background:radial-gradient(ellipse at 70% 0%,rgba(18,214,203,.16),transparent 60%)}
+h1 span{background:linear-gradient(90deg,var(--teal),var(--blue),var(--amber),var(--teal));background-size:300% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 9s linear infinite}
+@keyframes flow{to{background-position:300% 0}}
+.js .rv{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .8s ease}
+.js .rv.in{opacity:1;transform:none}
+.lab{transition:border-color .3s,box-shadow .3s}
+.lab:hover{border-color:var(--teal-d);box-shadow:0 0 0 1px var(--teal-d),0 10px 40px rgba(18,214,203,.08)}
+.kicker{font:600 13px/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--teal)}
+h1{font-size:clamp(2.2rem,6vw,3.6rem);line-height:1.1;margin:.4em 0 .3em}
+h1 span{color:var(--teal)}
+.lead{color:var(--muted);font-size:1.15rem;max-width:62ch}
+nav.top{position:sticky;top:0;z-index:10;background:rgba(14,16,19,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.top .wrap{display:flex;gap:4px;overflow-x:auto;padding:8px 16px}
+nav.top a{font:500 14px system-ui,sans-serif;color:var(--muted);text-decoration:none;padding:8px 12px;border-radius:8px;white-space:nowrap}
+nav.top a:hover,nav.top a.on{color:var(--text);background:var(--panel2)}
+article{padding:56px 0 24px;border-bottom:1px solid var(--line)}
+.num{font:700 13px system-ui,sans-serif;color:var(--teal);letter-spacing:.12em}
+h2{font-size:clamp(1.7rem,4.5vw,2.4rem);line-height:1.2;margin:.2em 0 .6em}
+h3{font:600 1.05rem system-ui,sans-serif;color:var(--teal);margin:1.8em 0 .4em}
+p{margin:0 0 1.1em}
+.eq{font:1.15rem/1.4 "Cambria Math",Georgia,serif;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin:1.2em 0;overflow-x:auto}
+.callout{border-left:3px solid var(--amber);background:var(--panel);padding:12px 16px;border-radius:0 10px 10px 0;margin:1.4em 0;font-size:.97rem}
+.callout b{color:var(--amber);font-family:system-ui,sans-serif}
+.idea{border-left-color:var(--teal)} .idea b{color:var(--teal)}
+details{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin:1.2em 0}
+summary{cursor:pointer;font:600 14px system-ui,sans-serif;color:var(--muted)}
+.lab{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:1.6em 0}
+.lab h4{margin:0 0 4px;font:700 15px system-ui,sans-serif}
+.lab .sub{font:14px/1.5 system-ui,sans-serif;color:var(--muted);margin:0 0 10px}
+canvas{display:block;width:100%;background:#0a0c0f;border-radius:10px;touch-action:none}
+.row{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:12px;font:14px system-ui,sans-serif}
+.row label{display:flex;flex-direction:column;gap:4px;flex:1 1 220px;color:var(--muted)}
+.row output{color:var(--text);font-weight:600}
+input[type=range]{width:100%;accent-color:var(--teal)}
+button{font:600 14px system-ui,sans-serif;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer}
+button:hover{border-color:var(--teal)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.stat{background:var(--panel2);border-radius:10px;padding:10px 12px;font:13px system-ui,sans-serif;color:var(--muted)}
+.stat b{display:block;font-size:1.25rem;color:var(--text)}
+.readout{font:15px/1.6 system-ui,sans-serif;margin-top:10px;padding:10px 12px;background:var(--panel2);border-radius:10px}
+.timeline{list-style:none;padding:0;margin:1.4em 0;border-left:2px solid var(--line)}
+.timeline li{padding:0 0 14px 18px;position:relative;font-size:.98rem}
+.timeline li::before{content:"";position:absolute;left:-6px;top:9px;width:10px;height:10px;border-radius:50%;background:var(--teal)}
+.timeline b{font-family:system-ui,sans-serif;color:var(--teal)}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:14px 0}
+.q p{margin:0 0 8px;font-weight:600;font-family:system-ui,sans-serif;font-size:15px}
+.q button{display:block;width:100%;text-align:left;margin:6px 0;font-weight:500}
+.q button.ok{border-color:#37d67a;background:rgba(55,214,122,.12)}
+.q button.bad{border-color:var(--rose);background:rgba(255,107,129,.12)}
+.q .fb{font:14px/1.5 system-ui,sans-serif;color:var(--muted);margin-top:6px;min-height:1px}
+footer{padding:40px 0 80px;color:var(--muted);font:14px/1.7 system-ui,sans-serif}
+footer li{margin-bottom:6px}
+.score{font:700 18px system-ui,sans-serif;color:var(--teal)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}h1 span{animation:none}.js .rv{opacity:1;transform:none;transition:none}}
+@media (max-width:520px){#hud{display:none}}
+</style>
+</head>
+<body>
+<script>document.documentElement.classList.add("js")</script>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div id="prog"></div>
+<div id="hud" aria-hidden="true"><b>Línea de mundo</b><span id="hudt">Inicio</span></div>
+
+<header class="hero"><div class="wrap">
+  <div class="kicker">Partículas y Cosmología · Universidad Nacional de Colombia</div>
+  <h1>Espacio y tiempo: <span>un solo tejido</span></h1>
+  <p class="lead">Durante siglos pensamos el espacio como un escenario fijo y el tiempo como un reloj universal. Un siglo de física demostró que ninguno de los dos es así. Este blog recorre esa historia en cuatro entradas, con laboratorios que puedes mover tú mismo.</p>
+</div></header>
+
+<nav class="top"><div class="wrap">
+  <a href="#e1">1 · Antes de Einstein</a>
+  <a href="#e2">2 · Relatividad especial</a>
+  <a href="#e3">3 · Relatividad general</a>
+  <a href="#e4">4 · Un universo que se expande</a>
+  <a href="#quiz">Ponte a prueba</a>
+  <a href="#refs">Lecturas</a>
+</div></nav>
+
+<main class="wrap">
+
+<!-- ENTRADA 1 -->
+<article id="e1">
+  <div class="num">ENTRADA 1</div>
+  <h2>Antes de Einstein: el escenario y el reloj</h2>
+  <p>Para Newton (1687) el espacio era un contenedor rígido e inmutable, y el tiempo fluía igual para todos, en todas partes, sin importar qué ocurriera. Lo llamó espacio y tiempo <em>absolutos</em>. Si yo digo "ahora", tú sabes exactamente a qué instante me refiero, aunque estés en otra galaxia.</p>
+  <p>Esa imagen coincide con la intuición cotidiana. Pero tenía una grieta. En el siglo XIX, las ecuaciones de Maxwell mostraron que la luz es una onda electromagnética que viaja siempre a la misma velocidad, <b>c ≈ 299 792 458 m/s</b>. Pero, ¿respecto a qué? Para una onda de sonido la respuesta es "respecto al aire". Los físicos imaginaron un medio para la luz, el <em>éter</em>, y en 1887 Michelson y Morley intentaron medir el movimiento de la Tierra a través de él. No encontraron nada.</p>
+
+  <div class="callout idea"><b>La idea que lo cambia todo.</b> En 1905 Einstein no salvó el éter: lo eliminó. Propuso dos postulados: (1) las leyes de la física son las mismas para todo observador que se mueve a velocidad constante, y (2) la velocidad de la luz en el vacío es la misma para todos ellos. Si c es igual para todos, entonces lo que debe ceder son las nociones de "distancia" y "duración".</div>
+
+  <ul class="timeline">
+    <li><b>1687</b> · Newton: espacio y tiempo absolutos.</li>
+    <li><b>1865</b> · Maxwell: la luz es una onda electromagnética con velocidad fija.</li>
+    <li><b>1887</b> · Michelson–Morley: no se detecta el éter.</li>
+    <li><b>1905</b> · Einstein: relatividad especial.</li>
+    <li><b>1908</b> · Minkowski: espacio y tiempo se funden en el <em>espaciotiempo</em>.</li>
+    <li><b>1915</b> · Einstein: relatividad general.</li>
+  </ul>
+</article>
+
+<!-- ENTRADA 2 -->
+<article id="e2">
+  <div class="num">ENTRADA 2</div>
+  <h2>Relatividad especial: el tiempo depende de cómo te muevas</h2>
+  <p>Imagina el reloj más simple posible: un fotón que rebota entre dos espejos, uno encima del otro. Cada viaje de ida y vuelta es un "tic". Para quien va con el reloj, el fotón sube y baja en línea recta.</p>
+  <p>Ahora míralo pasar a gran velocidad. Mientras el fotón sube, el reloj avanza hacia un lado, así que lo ves recorrer una diagonal, un camino más largo. Pero la luz no puede ir más rápido que c. Con un camino más largo y la misma velocidad, cada tic tarda más. <b>El reloj en movimiento marca el tiempo más despacio.</b></p>
+
+  <div class="eq">Δt = γ · Δt₀ &nbsp;&nbsp;con&nbsp;&nbsp; γ = 1 / √(1 − v²/c²)</div>
+
+  <div class="lab">
+    <h4>Laboratorio 1 · El reloj de luz</h4>
+    <p class="sub">A la izquierda, un reloj en reposo. A la derecha, uno que pasa a la velocidad que elijas. Compara cuántos tics lleva cada uno.</p>
+    <canvas id="c1" height="300" aria-label="Dos relojes de luz, uno en reposo y otro en movimiento"></canvas>
+    <div class="row">
+      <label>Velocidad del reloj en movimiento: <output id="o1"></output>
+        <input id="s1" type="range" min="0" max="0.99" step="0.01" value="0.8"></label>
+      <button id="r1" type="button">Reiniciar</button>
+    </div>
+    <div class="stats">
+      <div class="stat">Factor γ<b id="g1">—</b></div>
+      <div class="stat">Tics reloj en reposo<b id="t1a">0</b></div>
+      <div class="stat">Tics reloj en movimiento<b id="t1b">0</b></div>
+    </div>
+  </div>
+
+  <div class="callout"><b>Cuidado con un error común.</b> No es una ilusión óptica ni un defecto del reloj. Es el tiempo mismo el que transcurre distinto. Y es simétrico: cada observador ve el reloj del otro ir más lento, sin contradicción, porque medir "al mismo tiempo" en lugares distintos depende del observador.</div>
+
+  <h3>Una prueba real: los muones</h3>
+  <p>Los rayos cósmicos crean muones a unos 15 km de altura. Un muon vive en promedio unos 2,2 millonésimas de segundo. Incluso viajando casi a la velocidad de la luz, recorrería unos 650 m antes de desintegrarse, y sin embargo muchísimos llegan al suelo. A 0,994c, γ ≈ 9: su reloj va 9 veces más despacio visto desde la Tierra, y alcanzan a recorrer unos 6 km. Desde el punto de vista del muon ocurre lo complementario: la atmósfera se le acorta y el viaje es corto.</p>
+
+  <h3>Espaciotiempo: lo que sí es igual para todos</h3>
+  <p>Si el tiempo y la distancia cambian de un observador a otro, ¿qué permanece? Minkowski lo vio en 1908: la combinación de ambos. Entre dos sucesos separados por una duración Δt y una distancia Δx, el <b>intervalo</b> es el mismo para todos los observadores:</p>
+  <div class="eq">s² = c²Δt² − Δx²</div>
+  <p>Su signo clasifica la relación entre dos sucesos y define el <b>cono de luz</b>. Si s² &gt; 0 (tipo tiempo), uno puede ser causa del otro. Si s² &lt; 0 (tipo espacio), están tan separados que ni la luz llega a tiempo: no pueden influirse, y su orden temporal depende del observador.</p>
+
+  <div class="lab">
+    <h4>Laboratorio 2 · ¿Pueden dos sucesos estar conectados?</h4>
+    <p class="sub">Unidades: años y años luz (así c = 1). El suceso A está en el origen. Mueve el suceso B.</p>
+    <canvas id="c2" height="320" aria-label="Diagrama del espaciotiempo con cono de luz"></canvas>
+    <div class="row">
+      <label>Distancia Δx: <output id="o2x"></output> años luz
+        <input id="s2x" type="range" min="-5" max="5" step="0.1" value="2"></label>
+      <label>Tiempo Δt: <output id="o2t"></output> años
+        <input id="s2t" type="range" min="-5" max="5" step="0.1" value="3"></label>
+    </div>
+    <div class="readout" id="r2"></div>
+  </div>
+
+  <details><summary>Para quien quiera ver más (matemática opcional)</summary>
+    <p style="margin-top:10px">La contracción de la longitud es la otra cara de la dilatación: una regla de longitud propia L₀ que pasa a velocidad v se mide L = L₀/γ en la dirección del movimiento. Las transformaciones de Lorentz relacionan las coordenadas de dos observadores: t′ = γ(t − vx/c²), x′ = γ(x − vt). Con ellas se comprueba que s² no cambia. Además, la masa y la energía se unen en E² = (pc)² + (mc²)², de donde sale E = mc² para una partícula en reposo, un punto de contacto con el Modelo Estándar de partículas.</p>
+  </details>
+</article>
+
+<!-- ENTRADA 3 -->
+<article id="e3">
+  <div class="num">ENTRADA 3</div>
+  <h2>Relatividad general: la gravedad es la forma del espaciotiempo</h2>
+  <p>La relatividad especial funciona para observadores sin aceleración y sin gravedad. Einstein pasó diez años buscando cómo incluir la gravedad, y encontró algo radical: la gravedad no es una fuerza que tira de los objetos. <b>Es la geometría del espaciotiempo.</b> Una frase de John Wheeler lo resume: la materia le dice al espaciotiempo cómo curvarse, y el espaciotiempo le dice a la materia cómo moverse.</p>
+  <p>Los objetos libres siguen la trayectoria más recta posible en un espaciotiempo curvo (una <em>geodésica</em>). La Tierra no es "jalada" por el Sol: sigue la línea más recta disponible en el espaciotiempo que el Sol deforma.</p>
+
+  <div class="lab">
+    <h4>Laboratorio 3 · Deforma el tejido</h4>
+    <p class="sub">Arrastra las dos masas y mira cómo se distorsiona la cuadrícula a su alrededor. Con el control puedes cambiar cuánta masa tienen.</p>
+    <canvas id="c3" height="340" aria-label="Cuadrícula deformada por dos masas arrastrables"></canvas>
+    <div class="row">
+      <label>Masa: <output id="o3"></output>
+        <input id="s3" type="range" min="0.1" max="1" step="0.05" value="0.6"></label>
+    </div>
+  </div>
+
+  <div class="callout"><b>Límites de esta imagen.</b> La cuadrícula es una analogía y tiene fallas. Lo que se curva es el espaciotiempo entero, no solo el espacio: de hecho, en la vida diaria casi toda la gravedad viene de la curvatura del <em>tiempo</em>. Y la imagen de una sábana con una bola pesada usa la gravedad para explicar la gravedad. Úsala para formarte una idea, no como descripción literal.</div>
+
+  <h3>El tiempo también se curva</h3>
+  <p>Donde la gravedad es más intensa, el tiempo corre más despacio. No hace falta un agujero negro para medirlo: los relojes atómicos detectan la diferencia entre dos pisos de un edificio. Los satélites GPS son el ejemplo cotidiano. Por su velocidad, sus relojes se atrasan unos 7 µs al día (relatividad especial). Por estar más lejos de la Tierra, se adelantan unos 45 µs al día (relatividad general). El resultado neto, unos 38 µs diarios, se convertiría en un error de posición de unos 10 km por día si no se corrigiera.</p>
+
+  <div class="lab">
+    <h4>Laboratorio 4 · Cerca de un agujero negro</h4>
+    <p class="sub">Para un observador quieto a distancia r de un agujero negro sin rotación, su reloj marca √(1 − r<sub>s</sub>/r) veces el tiempo de alguien lejano. r<sub>s</sub> es el radio de Schwarzschild, el del horizonte de eventos.</p>
+    <div class="row">
+      <label>Distancia al centro: <output id="o4"></output>
+        <input id="s4" type="range" min="1.01" max="20" step="0.01" value="3"></label>
+    </div>
+    <div class="readout" id="r4"></div>
+  </div>
+
+  <h3>Ondas del espaciotiempo</h3>
+  <p>Si el espaciotiempo es un tejido, puede vibrar. El 14 de septiembre de 2015, los detectores LIGO registraron por primera vez ondas gravitacionales, producidas hace unos 1 300 millones de años por la fusión de dos agujeros negros de unas 36 y 29 masas solares. En el choque, cerca de 3 masas solares se convirtieron en energía de ondas. Al llegar a la Tierra, esas ondas estiraban y comprimían una distancia de 4 km en menos que el diámetro de un protón.</p>
+</article>
+
+<!-- ENTRADA 4 -->
+<article id="e4">
+  <div class="num">ENTRADA 4</div>
+  <h2>Un universo que se expande, y la pregunta por el tiempo</h2>
+  <p>Aplicada al universo entero, la relatividad general predice que el espacio mismo puede crecer. En 1929 Hubble observó que las galaxias lejanas se alejan de nosotros, y más rápido cuanto más lejos están. Hoy esto se expresa con la ley de Hubble: <b>v = H₀ · d</b>, con H₀ cercano a 70 km/s por megaparsec (las mediciones aún discrepan algo entre métodos).</p>
+  <p>Aquí aparecen dos errores que conviene evitar. Primero, <b>las galaxias no "viajan por" el espacio como cohetes: el espacio entre ellas crece</b>. Segundo, no hay un centro: cualquier observador ve alejarse a los demás. Y como no es movimiento a través del espacio, la relatividad especial no impide que galaxias muy lejanas se alejen de nosotros más rápido que c.</p>
+
+  <div class="lab">
+    <h4>Laboratorio 5 · Inflando el espacio</h4>
+    <p class="sub">Los puntos son galaxias; tú estás en el centro. Mueve el control: las distancias crecen, pero las galaxias no se agrandan (los sistemas ligados no se expanden). Toca una galaxia para ver sus datos.</p>
+    <canvas id="c5" height="340" aria-label="Galaxias que se separan al expandirse el espacio"></canvas>
+    <div class="row">
+      <label>Tamaño del universo respecto a hoy (a): <output id="o5"></output>
+        <input id="s5" type="range" min="0.3" max="3" step="0.01" value="1"></label>
+      <button id="p5" type="button">▶ Animar</button>
+    </div>
+    <div class="readout" id="r5">Toca una galaxia.</div>
+  </div>
+
+  <h3>La luz como cápsula del tiempo</h3>
+  <p>Cuando la luz viaja por un espacio que crece, su longitud de onda se estira con él: es el <b>corrimiento al rojo</b>, 1 + z = a<sub>hoy</sub>/a<sub>emisión</sub>. La luz más antigua que podemos ver es el fondo cósmico de microondas, liberado unos 380 000 años después del Big Bang, cuando el universo era unas 1 100 veces más pequeño que hoy. La edad actual del universo es de unos 13 800 millones de años.</p>
+
+  <h3>¿Y el tiempo en sí?</h3>
+  <p>Todo lo anterior nos dejó sin un "ahora" universal. Carlo Rovelli, físico que trabaja en gravedad cuántica, propone en <em>El orden del tiempo</em> que el tiempo no es una cosa fundamental sino una forma de describir cómo cambian las cosas, relacionada con lo que ignoramos de los sistemas (la entropía). Esta es una propuesta abierta, no un resultado establecido: reconciliar la relatividad general con la física cuántica sigue siendo uno de los grandes problemas pendientes, y de su resolución dependerá si espacio y tiempo son, en el fondo, algo todavía más básico.</p>
+
+  <div class="callout idea"><b>Lo que te llevas.</b> Espacio y tiempo no son un escenario sino actores: se mezclan (relatividad especial), se curvan con la materia y la energía (relatividad general) y crecen (cosmología). Entenderlos por separado fue la ilusión de la vida cotidiana.</div>
+</article>
+
+<!-- QUIZ -->
+<article id="quiz">
+  <div class="num">PONTE A PRUEBA</div>
+  <h2>Cinco preguntas</h2>
+  <div id="quizbox"></div>
+  <p class="score" id="score"></p>
+</article>
+
+</main>
+
+<footer id="refs"><div class="wrap">
+  <h3 style="margin-top:0">Para seguir leyendo</h3>
+  <ul>
+    <li>Carlo Rovelli, <em>El orden del tiempo</em>.</li>
+    <li>Stephen Hawking, <em>Historia del tiempo</em>.</li>
+    <li>Kip Thorne, <em>Agujeros negros y tiempo curvo</em>.</li>
+    <li>Brian Greene, <em>El tejido del cosmos</em>.</li>
+    <li>Colaboración LIGO–Virgo, observación de ondas gravitacionales de una fusión de agujeros negros binarios (2016), <em>Physical Review Letters</em>.</li>
+  </ul>
+  <p>Proyecto final de Partículas y Cosmología, Universidad Nacional de Colombia. Las simulaciones son ilustrativas y simplificadas; los valores numéricos son aproximados.</p>
+</div></footer>
+
+<script>
+(function(){
+"use strict";
+const $ = id => document.getElementById(id);
+const dpr = Math.min(window.devicePixelRatio || 1, 2);
+const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function fit(cv){
+  const w = cv.clientWidth, h = parseInt(cv.getAttribute("height"),10);
+  cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr);
+  const g = cv.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0);
+  return {g, w, h};
+}
+
+/* nav resaltado */
+const links = [...document.querySelectorAll("nav.top a")];
+const secs = links.map(a => document.querySelector(a.getAttribute("href")));
+function spy(){
+  let k = 0;
+  secs.forEach((s,i)=>{ if(s && s.getBoundingClientRect().top < 120) k = i; });
+  links.forEach((a,i)=>a.classList.toggle("on", i===k));
+}
+addEventListener("scroll", spy, {passive:true}); spy();
+
+/* ---------- LAB 1: reloj de luz ---------- */
+(function(){
+  const cv = $("c1"), s = $("s1"), o = $("o1");
+  let V, t = 0, last = null, trail = [], lastX = 0;
+  const T0 = 1.6;            // periodo del reloj en reposo (s de simulación)
+  function size(){ V = fit(cv); }
+  size(); addEventListener("resize", size);
+  function reset(){ t = 0; trail = []; }
+  $("r1").onclick = reset;
+  s.oninput = reset;
+  function tri(u){ const p = u - Math.floor(u); return p < .5 ? 2*p : 2*(1-p); }
+  function frame(now){
+    if(last === null) last = now;
+    const dt = Math.min((now-last)/1000, .05); last = now;
+    if(!reduce) t += dt;
+    const b = +s.value, gam = 1/Math.sqrt(1-b*b);
+    o.textContent = (b*100).toFixed(0) + " % de c";
+    $("g1").textContent = gam.toFixed(2);
+    $("t1a").textContent = Math.floor(t/T0);
+    $("t1b").textContent = Math.floor(t/(gam*T0));
+    const {g,w,h} = V; g.clearRect(0,0,w,h);
+    const top = 50, bot = h-40, L = bot-top;
+    // reposo
+    const xr = w*0.2;
+    drawClock(g, xr, top, bot, tri(t/T0), "#12d6cb");
+    g.fillStyle="#9aa3ad"; g.font="13px system-ui"; g.textAlign="center";
+    g.fillText("En reposo", xr, h-12);
+    // movimiento
+    const span = w*0.55, x0 = w*0.38;
+    const x = x0 + ((t*w*0.22*b*2) % span);
+    if(x < lastX) trail = []; lastX = x;
+    const y = bot - L*tri(t/(gam*T0));
+    trail.push([x,y]); if(trail.length>400) trail.shift();
+    g.strokeStyle="rgba(255,180,84,.55)"; g.lineWidth=1.5; g.beginPath();
+    trail.forEach((p,i)=> i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])); g.stroke();
+    drawMirrors(g, x, top, bot, "#ffb454");
+    dot(g, x, y, "#ffb454");
+    g.fillStyle="#9aa3ad"; g.fillText("En movimiento (visto desde fuera)", x0+span/2, h-12);
+    requestAnimationFrame(frame);
+  }
+  function drawMirrors(g,x,top,bot,col){
+    g.strokeStyle=col; g.lineWidth=3;
+    g.beginPath(); g.moveTo(x-22,top); g.lineTo(x+22,top); g.moveTo(x-22,bot); g.lineTo(x+22,bot); g.stroke();
+  }
+  function dot(g,x,y,col){ g.fillStyle=col; g.shadowColor=col; g.shadowBlur=12; g.beginPath(); g.arc(x,y,5,0,7); g.fill(); g.shadowBlur=0; }
+  function drawClock(g,x,top,bot,f,col){
+    drawMirrors(g,x,top,bot,col);
+    g.strokeStyle="rgba(18,214,203,.25)"; g.lineWidth=1; g.beginPath(); g.moveTo(x,top); g.lineTo(x,bot); g.stroke();
+    dot(g,x,bot-(bot-top)*f,col);
+  }
+  requestAnimationFrame(frame);
+})();
+
+/* ---------- LAB 2: cono de luz ---------- */
+(function(){
+  const cv = $("c2"), sx = $("s2x"), st = $("s2t");
+  let V; function size(){ V = fit(cv); draw(); }
+  function draw(){
+    const dx = +sx.value, dt = +st.value, R = 5;
+    $("o2x").textContent = dx.toFixed(1); $("o2t").textContent = dt.toFixed(1);
+    const {g,w,h} = V, cx = w/2, cy = h/2, k = Math.min(w,h)/2/(R+.6);
+    const X = x => cx + x*k, Y = t => cy - t*k;
+    g.clearRect(0,0,w,h);
+    g.fillStyle="rgba(18,214,203,.10)";
+    g.beginPath(); g.moveTo(cx,cy); g.lineTo(X(R),Y(R)); g.lineTo(X(-R),Y(R)); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(cx,cy); g.lineTo(X(R),Y(-R)); g.lineTo(X(-R),Y(-R)); g.closePath(); g.fill();
+    g.strokeStyle="#2a2f39"; g.lineWidth=1; g.beginPath();
+    g.moveTo(0,cy); g.lineTo(w,cy); g.moveTo(cx,0); g.lineTo(cx,h); g.stroke();
+    g.strokeStyle="#12d6cb"; g.lineWidth=2; g.beginPath();
+    g.moveTo(X(-R),Y(-R)); g.lineTo(X(R),Y(R)); g.moveTo(X(-R),Y(R)); g.lineTo(X(R),Y(-R)); g.stroke();
+    g.fillStyle="#9aa3ad"; g.font="12px system-ui"; g.textAlign="left";
+    g.fillText("espacio (años luz) →", w-140, cy-6);
+    g.fillText("↑ tiempo (años)", cx+6, 14);
+    g.fillText("futuro", cx+6, Y(R)+22); g.fillText("pasado", cx+6, Y(-R)-10);
+    g.textAlign="center"; g.fillText("otro lugar", X(-R*.7), cy-8); g.fillText("otro lugar", X(R*.7), cy-8);
+    const s2 = dt*dt - dx*dx, eps = 0.05;
+    let col, txt;
+    if(Math.abs(s2) < eps){ col="#ffffff";
+      txt="<b>Tipo luz</b> (s² ≈ 0): solo una señal de luz podría conectarlos.";
+    } else if(s2 > 0){ col = "#37d67a";
+      const tau = Math.sqrt(s2);
+      txt = "<b>Tipo tiempo</b> (s² = "+s2.toFixed(2)+"): "+(dt>0?"A puede influir en B (B está en el futuro de A)":"B puede influir en A (B está en el pasado de A)")+
+        ". Existe un observador para quien ocurren en el mismo lugar, y su reloj marcaría τ = "+tau.toFixed(2)+" años entre ambos.";
+    } else { col="#ff6b81";
+      txt = "<b>Tipo espacio</b> (s² = "+s2.toFixed(2)+"): están demasiado lejos para que ni la luz llegue. No pueden influirse, y distintos observadores discrepan sobre cuál ocurre primero. Hay un observador para quien son simultáneos.";
+    }
+    $("r2").innerHTML = txt;
+    g.fillStyle="#fff"; g.beginPath(); g.arc(cx,cy,5,0,7); g.fill(); g.fillText("A", cx-12, cy+16);
+    g.fillStyle=col; g.beginPath(); g.arc(X(dx),Y(dt),6,0,7); g.fill(); g.fillStyle="#e8eaed"; g.fillText("B", X(dx)+12, Y(dt)-8);
+  }
+  sx.oninput = st.oninput = draw;
+  size(); addEventListener("resize", size);
+})();
+
+/* ---------- LAB 3: cuadrícula deformada ---------- */
+(function(){
+  const cv = $("c3"), sm = $("s3");
+  let V, masses = [], drag = -1;
+  function size(){
+    V = fit(cv);
+    if(!masses.length) masses = [{x:V.w*.35,y:V.h*.5},{x:V.w*.7,y:V.h*.45}];
+    draw();
+  }
+  function warp(px,py,M){
+    let x = px, y = py;
+    for(const m of masses){
+      const dx = m.x-px, dy = m.y-py, r2 = dx*dx+dy*dy, f = 0.85*M/(1+r2/(80*80));
+      x += dx*f; y += dy*f;
+    }
+    return [x,y];
+  }
+  function draw(){
+    const M = +sm.value; $("o3").textContent = M.toFixed(2);
+    const {g,w,h} = V, step = 22;
+    g.clearRect(0,0,w,h);
+    g.lineWidth = 1; g.strokeStyle = "rgba(18,214,203,.55)";
+    for(let y=0;y<=h;y+=step){ g.beginPath();
+      for(let x=0;x<=w;x+=4){ const p = warp(x,y,M); x?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]); } g.stroke(); }
+    for(let x=0;x<=w;x+=step){ g.beginPath();
+      for(let y=0;y<=h;y+=4){ const p = warp(x,y,M); y?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]); } g.stroke(); }
+    masses.forEach(m=>{
+      const r = 6+10*M;
+      g.fillStyle="#ffb454"; g.shadowColor="#ffb454"; g.shadowBlur=18;
+      g.beginPath(); g.arc(m.x,m.y,r,0,7); g.fill(); g.shadowBlur=0;
+    });
+  }
+  function pos(e){ const r = cv.getBoundingClientRect(); return [e.clientX-r.left, e.clientY-r.top]; }
+  cv.addEventListener("pointerdown", e=>{
+    const [x,y] = pos(e); let best=-1, bd=1e9;
+    masses.forEach((m,i)=>{ const d = Math.hypot(m.x-x,m.y-y); if(d<bd){bd=d;best=i;} });
+    if(bd < 60){ drag = best; cv.setPointerCapture(e.pointerId); }
+  });
+  cv.addEventListener("pointermove", e=>{
+    if(drag<0) return; const [x,y] = pos(e);
+    masses[drag].x = Math.max(0,Math.min(V.w,x)); masses[drag].y = Math.max(0,Math.min(V.h,y)); draw();
+  });
+  cv.addEventListener("pointerup", ()=>drag=-1);
+  sm.oninput = draw;
+  size(); addEventListener("resize", ()=>{ const ow=V.w, oh=V.h; size(); masses.forEach(m=>{m.x*=V.w/ow; m.y*=V.h/oh;}); draw(); });
+})();
+
+/* ---------- LAB 4: dilatación gravitacional ---------- */
+(function(){
+  const s = $("s4");
+  function upd(){
+    const x = +s.value, f = Math.sqrt(1-1/x);
+    $("o4").textContent = x.toFixed(2) + " r_s";
+    const min = 60*f;
+    $("r4").innerHTML = "Factor de dilatación: <b>"+f.toFixed(3)+"</b>. Cuando en un lugar lejano pasa <b>1 hora</b>, aquí pasan <b>"+
+      min.toFixed(1)+" minutos</b>."+(x<1.1?" Muy cerca del horizonte, el tiempo visto desde fuera casi se detiene.":"");
+  }
+  s.oninput = upd; upd();
+})();
+
+/* ---------- LAB 5: expansión ---------- */
+(function(){
+  const cv = $("c5"), s = $("s5"), btn = $("p5");
+  let V, gal = [], sel = -1, playing = false, dir = 1;
+  const UNIT = 4000; // Mly por unidad comóvil
+  let seed = 7; const rnd = () => (seed = (seed*16807)%2147483647)/2147483647;
+  for(let i=0;i<60;i++){ const r = Math.sqrt(rnd())*1, th = rnd()*6.283; gal.push({x:r*Math.cos(th), y:r*Math.sin(th)}); }
+  gal.push({x:0,y:0}); // observador, último
+  function size(){ V = fit(cv); draw(); }
+  function k(){ return Math.min(V.w,V.h)/2 / 1.1 * 0.72; }
+  function draw(){
+    const a = +s.value; $("o5").textContent = a.toFixed(2);
+    const {g,w,h} = V, cx = w/2, cy = h/2;
+    g.clearRect(0,0,w,h);
+    g.strokeStyle = "rgba(255,255,255,.05)";
+    for(let r=1;r<=6;r++){ g.beginPath(); g.arc(cx,cy,r*k()*a*0.5,0,7); g.stroke(); }
+    gal.forEach((p,i)=>{
+      const X = cx + p.x*k()*a, Y = cy + p.y*k()*a;
+      if(i===gal.length-1){ g.fillStyle="#ffb454"; g.beginPath(); g.arc(cx,cy,6,0,7); g.fill();
+        g.fillStyle="#9aa3ad"; g.font="12px system-ui"; g.textAlign="center"; g.fillText("Nosotros", cx, cy+20); return; }
+      g.fillStyle = i===sel ? "#ffffff" : "#6aa8ff";
+      g.beginPath(); g.arc(X,Y, i===sel?5:3.2, 0,7); g.fill();
+      if(i===sel){ g.strokeStyle="rgba(255,255,255,.6)"; g.beginPath(); g.moveTo(cx,cy); g.lineTo(X,Y); g.stroke(); }
+    });
+    info();
+  }
+  function info(){
+    const a = +s.value, el = $("r5");
+    let t = "";
+    if(sel >= 0){
+      const p = gal[sel], chi = Math.hypot(p.x,p.y)*UNIT, d = chi*a, v = 21.5*chi; // H0≈70 km/s/Mpc ≈21,5 km/s/Mly
+      t += "Galaxia seleccionada: distancia hoy ≈ <b>"+chi.toFixed(0)+" Mly</b>; ahora ≈ <b>"+d.toFixed(0)+" Mly</b>. Velocidad de alejamiento hoy (v = H₀·d) ≈ <b>"+v.toLocaleString("es")+" km/s</b>. ";
+    }
+    t += a < 1 ? "Luz emitida cuando el universo tenía este tamaño llega hoy con corrimiento al rojo <b>z = "+(1/a-1).toFixed(2)+"</b>."
+               : (a>1 ? "Esto es un universo futuro, más grande que el actual." : "Este es el universo de hoy (a = 1).");
+    if(sel < 0) t = "Toca una galaxia. " + t;
+    el.innerHTML = t;
+  }
+  cv.addEventListener("pointerdown", e=>{
+    const r = cv.getBoundingClientRect(), x = e.clientX-r.left, y = e.clientY-r.top, a = +s.value;
+    let best=-1, bd=1e9;
+    gal.forEach((p,i)=>{ if(i===gal.length-1) return; const d = Math.hypot(V.w/2+p.x*k()*a-x, V.h/2+p.y*k()*a-y); if(d<bd){bd=d;best=i;} });
+    if(bd < 24){ sel = best; draw(); }
+  });
+  s.oninput = draw;
+  btn.onclick = ()=>{ playing = !playing; btn.textContent = playing ? "⏸ Pausar" : "▶ Animar"; };
+  setInterval(()=>{
+    if(!playing || reduce) return;
+    let a = +s.value + dir*0.01;
+    if(a > 3){ a = 3; dir = -1; } if(a < 0.3){ a = 0.3; dir = 1; }
+    s.value = a; draw();
+  }, 30);
+  size(); addEventListener("resize", size);
+})();
+
+/* ---------- QUIZ ---------- */
+(function(){
+  const Q = [
+    {q:"Un astronauta pasa a 0,9c junto a ti. ¿Qué observas en su reloj?",
+     o:["Va más lento que el tuyo","Va más rápido que el tuyo","Va igual: la luz asegura que todos los relojes coincidan"],a:0,
+     f:"Los relojes en movimiento relativo se ven más lentos (γ ≈ 2,3 a 0,9c). Y es simétrico: él ve el tuyo más lento."},
+    {q:"Dos sucesos con s² < 0 (tipo espacio)...",
+     o:["Pueden ser causa y efecto si la señal es rápida","No pueden influirse; su orden temporal depende del observador","Ocurren siempre en el mismo lugar"],a:1,
+     f:"Ni la luz alcanza a conectarlos, así que ninguno puede causar al otro."},
+    {q:"Según la relatividad general, la Tierra orbita el Sol porque...",
+     o:["El Sol la atrae con una fuerza a distancia","Sigue la trayectoria más recta posible en un espaciotiempo curvado por el Sol","Se mueve dentro del éter"],a:1,
+     f:"La gravedad se describe como geometría: los cuerpos libres siguen geodésicas."},
+    {q:"Los relojes de los satélites GPS necesitan corrección porque...",
+     o:["La luz se frena en la atmósfera","Efectos de velocidad y de gravedad cambian su ritmo; el neto es de unos 38 µs al día","Los satélites usan relojes de mala calidad"],a:1,
+     f:"El efecto de velocidad los atrasa (~7 µs/día) y el gravitacional los adelanta (~45 µs/día)."},
+    {q:"Sobre la expansión del universo, ¿cuál afirmación es correcta?",
+     o:["Hay un centro desde el que todo se aleja","Las galaxias se alejan porque el espacio entre ellas crece; no hay centro","Los átomos y las galaxias también se agrandan a ese ritmo"],a:1,
+     f:"Cualquier observador ve alejarse a los demás. Los sistemas ligados (átomos, galaxias) no se expanden."}
+  ];
+  const box = $("quizbox"); let done = 0, ok = 0;
+  Q.forEach(item=>{
+    const d = document.createElement("div"); d.className = "q";
+    const p = document.createElement("p"); p.textContent = item.q; d.appendChild(p);
+    const fb = document.createElement("div"); fb.className = "fb";
+    let answered = false;
+    item.o.forEach((txt,i)=>{
+      const b = document.createElement("button"); b.type = "button"; b.textContent = txt;
+      b.onclick = ()=>{
+        if(answered) return; answered = true; done++;
+        const right = i === item.a; if(right) ok++;
+        b.classList.add(right?"ok":"bad");
+        if(!right) d.querySelectorAll("button")[item.a].classList.add("ok");
+        fb.textContent = (right?"Correcto. ":"No exactamente. ") + item.f;
+        if(done === Q.length) $("score").textContent = "Resultado: "+ok+" de "+Q.length+".";
+      };
+      d.appendChild(b);
+    });
+    d.appendChild(fb); box.appendChild(d);
+  });
+})();
+})();
+</script>
+
+<script>
+/* Fondo: una partícula recorre la página dejando su línea de mundo */
+(function(){
+"use strict";
+const cv = document.getElementById("bg"), g = cv.getContext("2d");
+const dpr = Math.min(window.devicePixelRatio || 1, 2);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const STEP = 6;
+const IDS = ["e1","e2","e3","e4","quiz"];
+const NAMES = ["Inicio","Antes de Einstein","Relatividad especial","Relatividad general","Universo en expansión","Ponte a prueba"];
+// A: amplitud (fracción del ancho), lam: longitud de onda (px), tri: 0 curva suave, 1 zigzag
+const P = [
+  {A:.05,lam:500,tri:0},   // inicio
+  {A:.08,lam:600,tri:0},   // e1: casi recta, tiempo absoluto
+  {A:.26,lam:170,tri:1},   // e2: zigzag del reloj de luz
+  {A:.34,lam:560,tri:0},   // e3: trayectoria curvada
+  {A:.40,lam:340,tri:0},   // e4: oscilación que se ensancha
+  {A:.15,lam:320,tri:0}
+];
+let W, H, DH, anchors = [], path = [], stars = [], sparks = [];
+let cur = 0, lastSY = 0, t0 = performance.now();
+
+const lerp = (a,b,t) => a + (b-a)*t;
+const smooth = t => t*t*(3-2*t);
+function params(y){
+  let i = anchors.length-1;
+  for(let k=0;k<anchors.length-1;k++){ if(y < anchors[k+1]){ i = k; break; } }
+  if(i >= anchors.length-1) return P[P.length-1];
+  const span = anchors[i+1]-anchors[i], f = Math.min(1,Math.max(0,((y-anchors[i])/span - .7)/.3)), s = smooth(f);
+  return {A:lerp(P[i].A,P[i+1].A,s), lam:lerp(P[i].lam,P[i+1].lam,s), tri:lerp(P[i].tri,P[i+1].tri,s)};
+}
+function build(){
+  W = innerWidth; H = innerHeight;
+  cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); g.setTransform(dpr,0,0,dpr,0,0);
+  DH = document.documentElement.scrollHeight;
+  anchors = [0];
+  IDS.forEach(id => { const el = document.getElementById(id); anchors.push(el ? el.getBoundingClientRect().top + scrollY : DH); });
+  path = []; let phase = 0;
+  for(let y=0; y<=DH+STEP; y+=STEP){
+    const p = params(y); phase += STEP/p.lam*2*Math.PI;
+    const s = Math.sin(phase), tr = (2/Math.PI)*Math.asin(s), shape = s + (tr-s)*p.tri;
+    path.push([W*(.5 + p.A*shape), y]);
+  }
+  if(!stars.length){
+    for(let i=0;i<90;i++) stars.push({x:Math.random(), y:Math.random(), z:.1+Math.random()*.5, r:.4+Math.random()*1.1, ph:Math.random()*6.28});
+  }
+}
+function at(y){
+  const f = Math.max(0, Math.min(path.length-1.001, y/STEP)), i = Math.floor(f), u = f-i;
+  return [lerp(path[i][0],path[i+1][0],u), y];
+}
+function frame(now){
+  const sy = scrollY, target = sy + H*.55;
+  if(!cur) cur = target;
+  cur += (target-cur) * (reduce ? 1 : .07);
+  const speed = sy - lastSY; lastSY = sy;
+  g.clearRect(0,0,W,H);
+
+  // estrellas con paralaje
+  for(const s of stars){
+    const y = ((s.y*H - sy*s.z) % H + H) % H;
+    const a = .25 + .25*Math.sin(now/900 + s.ph);
+    g.fillStyle = "rgba(200,225,255,"+(reduce?.3:a)+")";
+    g.beginPath(); g.arc(s.x*W, y, s.r, 0, 7); g.fill();
+  }
+
+  // línea de mundo: pasado (sólida) y futuro (punteada)
+  const i0 = Math.max(0, Math.floor((sy-40)/STEP)), ic = Math.max(0, Math.min(path.length-1, Math.floor(cur/STEP))), i1 = Math.min(path.length-1, Math.ceil((sy+H+40)/STEP));
+  const pp = at(cur);
+  g.lineJoin = "round";
+  if(ic > i0){
+    g.strokeStyle = "rgba(18,214,203,.5)"; g.lineWidth = 2; g.shadowColor = "#12d6cb"; g.shadowBlur = 10;
+    g.beginPath(); for(let i=i0;i<=ic;i++){ const p = path[i]; i===i0 ? g.moveTo(p[0],p[1]-sy) : g.lineTo(p[0],p[1]-sy); }
+    g.lineTo(pp[0], pp[1]-sy); g.stroke(); g.shadowBlur = 0;
+  }
+  if(i1 > ic){
+    g.setLineDash([3,9]); g.strokeStyle = "rgba(255,255,255,.18)"; g.lineWidth = 1.5;
+    g.beginPath(); g.moveTo(pp[0], pp[1]-sy); for(let i=ic+1;i<=i1;i++){ g.lineTo(path[i][0], path[i][1]-sy); } g.stroke(); g.setLineDash([]);
+  }
+
+  // la partícula
+  const px = pp[0], py = pp[1]-sy;
+  const gr = g.createRadialGradient(px,py,0,px,py,34);
+  gr.addColorStop(0,"rgba(255,180,84,.95)"); gr.addColorStop(.25,"rgba(255,180,84,.35)"); gr.addColorStop(1,"rgba(255,180,84,0)");
+  g.fillStyle = gr; g.beginPath(); g.arc(px,py,34,0,7); g.fill();
+  g.fillStyle = "#fff"; g.beginPath(); g.arc(px,py,3.6,0,7); g.fill();
+  if(!reduce){
+    const ang = now/500;
+    g.strokeStyle = "rgba(255,180,84,.35)"; g.lineWidth = 1;
+    g.beginPath(); g.ellipse(px,py,15,6,ang*.4,0,7); g.stroke();
+    g.fillStyle = "#ffb454";
+    g.beginPath(); g.arc(px+15*Math.cos(ang)*Math.cos(ang*.4)-6*Math.sin(ang)*Math.sin(ang*.4), py+15*Math.cos(ang)*Math.sin(ang*.4)+6*Math.sin(ang)*Math.cos(ang*.4), 2, 0, 7); g.fill();
+    // chispas al desplazarse
+    if(Math.abs(speed) > 1 && sparks.length < 80){
+      for(let k=0;k<Math.min(3,Math.abs(speed)/6+1);k++)
+        sparks.push({x:px, y:py, vx:(Math.random()-.5)*1.6, vy:(Math.random()-.5)*1.6 - Math.sign(speed)*.6, l:1});
+    }
+    for(let k=sparks.length-1;k>=0;k--){
+      const s = sparks[k]; s.x += s.vx; s.y += s.vy; s.l -= .025;
+      if(s.l <= 0){ sparks.splice(k,1); continue; }
+      g.fillStyle = "rgba(255,200,120,"+(s.l*.7)+")"; g.beginPath(); g.arc(s.x,s.y,1.6*s.l+.4,0,7); g.fill();
+    }
+  }
+
+  // progreso y rótulo
+  const prog = sy / Math.max(1, DH-H);
+  document.getElementById("prog").style.width = (Math.min(1,Math.max(0,prog))*100).toFixed(1)+"%";
+  let k = 0; for(let i=1;i<anchors.length;i++){ if(cur >= anchors[i]-80) k = i; }
+  document.getElementById("hudt").textContent = NAMES[k];
+  requestAnimationFrame(frame);
+}
+build(); addEventListener("resize", build); addEventListener("load", build);
+if("ResizeObserver" in window){ let h = 0; new ResizeObserver(()=>{ const nh = document.documentElement.scrollHeight; if(Math.abs(nh-h) > 4){ h = nh; build(); } }).observe(document.body); }
+requestAnimationFrame(frame);
+
+/* aparición al hacer scroll */
+const kids = document.querySelectorAll("article > *");
+kids.forEach(el => el.classList.add("rv"));
+if("IntersectionObserver" in window){
+  const io = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }), {threshold:.08});
+  kids.forEach(el => io.observe(el));
+} else kids.forEach(el => el.classList.add("in"));
+})();
+</script>
+</body>
+</html>
