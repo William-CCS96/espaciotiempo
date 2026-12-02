@@ -55,7 +55,7 @@ summary{cursor:pointer;font:600 14px system-ui,sans-serif;color:var(--muted)}
 .lab{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:1.6em 0}
 .lab h4{margin:0 0 4px;font:700 15px system-ui,sans-serif}
 .lab .sub{font:14px/1.5 system-ui,sans-serif;color:var(--muted);margin:0 0 10px}
-canvas{display:block;width:100%;background:#0a0c0f;border-radius:10px;touch-action:none}
+canvas{display:block;width:100%;background:#0a0c0f;border-radius:10px;touch-action:pan-y}
 .row{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:12px;font:14px system-ui,sans-serif}
 .row label{display:flex;flex-direction:column;gap:4px;flex:1 1 220px;color:var(--muted)}
 .row output{color:var(--text);font-weight:600}
@@ -204,6 +204,7 @@ footer li{margin-bottom:6px}
     <div class="row">
       <label>Masa: <output id="o3"></output>
         <input id="s3" type="range" min="0.1" max="1" step="0.05" value="0.6"></label>
+      <button id="m3" type="button" hidden aria-pressed="false">✋ Mover masas con el dedo</button>
     </div>
   </div>
 
@@ -294,7 +295,10 @@ const dpr = Math.min(window.devicePixelRatio || 1, 2);
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function fit(cv){
-  const w = cv.clientWidth, h = parseInt(cv.getAttribute("height"),10);
+  // la altura lógica se guarda una sola vez: cv.height cambia al escalar por dpr y no debe releerse
+  if(!cv.dataset.h) cv.dataset.h = parseInt(cv.getAttribute("height"),10);
+  const w = cv.clientWidth, h = +cv.dataset.h;
+  cv.style.height = h + "px";
   cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr);
   const g = cv.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0);
   return {g, w, h};
@@ -447,6 +451,17 @@ addEventListener("scroll", spy, {passive:true}); spy();
     masses[drag].x = Math.max(0,Math.min(V.w,x)); masses[drag].y = Math.max(0,Math.min(V.h,y)); draw();
   });
   cv.addEventListener("pointerup", ()=>drag=-1);
+  cv.addEventListener("pointercancel", ()=>drag=-1);
+  // en pantallas táctiles el lienzo deja desplazar la página por defecto; un botón activa el modo "mover masas"
+  const mb = $("m3");
+  if(window.matchMedia("(pointer: coarse)").matches){
+    mb.hidden = false; let on = false;
+    mb.onclick = () => {
+      on = !on; cv.style.touchAction = on ? "none" : "pan-y";
+      mb.textContent = on ? "↕ Volver a desplazar la página" : "✋ Mover masas con el dedo";
+      mb.setAttribute("aria-pressed", on);
+    };
+  }
   sm.oninput = draw;
   size(); addEventListener("resize", ()=>{ const ow=V.w, oh=V.h; size(); masses.forEach(m=>{m.x*=V.w/ow; m.y*=V.h/oh;}); draw(); });
 })();
