@@ -75,6 +75,10 @@ button:hover{border-color:var(--teal)}
 .q button{display:block;width:100%;text-align:left;margin:6px 0;font-weight:500}
 .q button.ok{border-color:#37d67a;background:rgba(55,214,122,.12)}
 .q button.bad{border-color:var(--rose);background:rgba(255,107,129,.12)}
+.q button.shake{animation:shake .4s}
+.q button.ok{animation:pop .5s}
+@keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+@keyframes pop{40%{transform:scale(1.03)}}
 .q .fb{font:14px/1.5 system-ui,sans-serif;color:var(--muted);margin-top:6px;min-height:1px}
 footer{padding:40px 0 80px;color:var(--muted);font:14px/1.7 system-ui,sans-serif}
 footer li{margin-bottom:6px}
@@ -573,19 +577,77 @@ addEventListener("scroll", spy, {passive:true}); spy();
 
 /* ---------- QUIZ ---------- */
 (function(){
+  /* efectos: estrella fugaz si aciertas, mini explosión si fallas */
+  const fx = (function(){
+    const cv = document.createElement("canvas"), c = cv.getContext("2d");
+    cv.setAttribute("aria-hidden","true");
+    cv.style.cssText = "position:fixed;top:0;left:0;width:100%;height:100vh;z-index:40;pointer-events:none;background:transparent;border-radius:0";
+    document.body.appendChild(cv);
+    const d = Math.min(window.devicePixelRatio || 1, 2);
+    function size(){ cv.width = Math.round(innerWidth*d); cv.height = Math.round(innerHeight*d); c.setTransform(d,0,0,d,0,0); }
+    size(); addEventListener("resize", size);
+    let items = [], raf = 0, last = 0;
+    function loop(now){
+      const dt = Math.min((now-last)/1000, .05); last = now;
+      c.clearRect(0,0,innerWidth,innerHeight);
+      items = items.filter(it => it(c, dt));
+      if(items.length) raf = requestAnimationFrame(loop); else { raf = 0; c.clearRect(0,0,innerWidth,innerHeight); }
+    }
+    function add(it){ items.push(it); if(!raf){ last = performance.now(); raf = requestAnimationFrame(loop); } }
+    return {
+      star(){
+        if(reduce) return;
+        const W = innerWidth, H = innerHeight, x0 = -120, y0 = 30 + Math.random()*H*.3;
+        const dx = W+260, dy = dx*.38, len = Math.hypot(dx,dy), vx = dx/len, vy = dy/len, dur = 1.6;
+        let t = 0;
+        add((g, dt) => {
+          t += dt; const u = t/dur; if(u > 1) return false;
+          const x = x0+dx*u, y = y0+dy*u, a = Math.sin(Math.PI*u)**.6, L = 240;
+          const grad = g.createLinearGradient(x,y,x-vx*L,y-vy*L);
+          grad.addColorStop(0,"rgba(190,245,255,"+(.9*a)+")"); grad.addColorStop(1,"rgba(18,214,203,0)");
+          g.strokeStyle = grad; g.lineWidth = 2.6; g.lineCap = "round";
+          g.beginPath(); g.moveTo(x,y); g.lineTo(x-vx*L,y-vy*L); g.stroke();
+          const gl = g.createRadialGradient(x,y,0,x,y,16);
+          gl.addColorStop(0,"rgba(255,255,255,"+a+")"); gl.addColorStop(1,"rgba(120,235,255,0)");
+          g.fillStyle = gl; g.beginPath(); g.arc(x,y,16,0,7); g.fill();
+          return true;
+        });
+      },
+      boom(x,y){
+        if(reduce) return;
+        const cols = ["255,107,129","255,180,84","255,230,190"];
+        const ps = Array.from({length:30}, () => { const a = Math.random()*6.283, s = 80+Math.random()*220;
+          return {x, y, vx:Math.cos(a)*s, vy:Math.sin(a)*s, col:cols[(Math.random()*3)|0], r:1.5+Math.random()*2.2}; });
+        let t = 0; const dur = .9;
+        add((g, dt) => {
+          t += dt; const u = t/dur; if(u > 1) return false;
+          g.strokeStyle = "rgba(255,160,120,"+(.7*(1-u))+")"; g.lineWidth = 2;
+          g.beginPath(); g.arc(x,y,8+60*u,0,7); g.stroke();
+          const fl = g.createRadialGradient(x,y,0,x,y,26*(1-u)+4);
+          fl.addColorStop(0,"rgba(255,240,210,"+(.9*(1-u))+")"); fl.addColorStop(1,"rgba(255,107,129,0)");
+          g.fillStyle = fl; g.beginPath(); g.arc(x,y,26*(1-u)+4,0,7); g.fill();
+          for(const p of ps){
+            p.x += p.vx*dt; p.y += p.vy*dt; p.vx *= .95; p.vy = p.vy*.95 + 120*dt;
+            g.fillStyle = "rgba("+p.col+","+(1-u)+")"; g.beginPath(); g.arc(p.x,p.y,p.r*(1-u*.5),0,7); g.fill();
+          }
+          return true;
+        });
+      }
+    };
+  })();
   const Q = [
-    {q:"Un astronauta pasa a 0,9c junto a ti. ¿Qué observas en su reloj?",
+    {q:"Un astronauta pasa junto a ti a una velocidad cercana a la de la luz. ¿Qué observas en su reloj?",
      o:["Va más lento que el tuyo","Va más rápido que el tuyo","Va igual: la luz asegura que todos los relojes coincidan"],a:0,
-     f:"Los relojes en movimiento relativo se ven más lentos (γ ≈ 2,3 a 0,9c). Y es simétrico: él ve el tuyo más lento."},
-    {q:"Dos sucesos con s² < 0 (tipo espacio)...",
+     f:"Los relojes en movimiento relativo se ven más lentos, y es simétrico: él también ve el tuyo más lento."},
+    {q:"Dos sucesos ocurren tan lejos entre sí que ni un rayo de luz alcanzaría a conectarlos. ¿Qué puede decirse de ellos?",
      o:["Pueden ser causa y efecto si la señal es rápida","No pueden influirse; su orden temporal depende del observador","Ocurren siempre en el mismo lugar"],a:1,
      f:"Ni la luz alcanza a conectarlos, así que ninguno puede causar al otro."},
     {q:"Según la relatividad general, la Tierra orbita el Sol porque...",
      o:["El Sol la atrae con una fuerza a distancia","Sigue la trayectoria más recta posible en un espaciotiempo curvado por el Sol","Se mueve dentro del éter"],a:1,
      f:"La gravedad se describe como geometría: los cuerpos libres siguen geodésicas."},
     {q:"Los relojes de los satélites GPS necesitan corrección porque...",
-     o:["La luz se frena en la atmósfera","Efectos de velocidad y de gravedad cambian su ritmo; el neto es de unos 38 µs al día","Los satélites usan relojes de mala calidad"],a:1,
-     f:"El efecto de velocidad los atrasa (~7 µs/día) y el gravitacional los adelanta (~45 µs/día)."},
+     o:["La luz se frena en la atmósfera","Su velocidad y la menor gravedad en órbita cambian el ritmo de sus relojes respecto a los de la Tierra","Los satélites usan relojes de mala calidad"],a:1,
+     f:"La velocidad atrasa sus relojes y la menor gravedad los adelanta: son efectos relativistas reales que hay que corregir para que el GPS no se desvíe."},
     {q:"Sobre la expansión del universo, ¿cuál afirmación es correcta?",
      o:["Hay un centro desde el que todo se aleja","Las galaxias se alejan porque el espacio entre ellas crece; no hay centro","Los átomos y las galaxias también se agrandan a ese ritmo"],a:1,
      f:"Cualquier observador ve alejarse a los demás. Los sistemas ligados (átomos, galaxias) no se expanden."}
@@ -602,6 +664,7 @@ addEventListener("scroll", spy, {passive:true}); spy();
         if(answered) return; answered = true; done++;
         const right = i === item.a; if(right) ok++;
         b.classList.add(right?"ok":"bad");
+        if(right) fx.star(); else { const rc = b.getBoundingClientRect(); fx.boom(rc.left+rc.width/2, rc.top+rc.height/2); b.classList.add("shake"); }
         if(!right) d.querySelectorAll("button")[item.a].classList.add("ok");
         fb.textContent = (right?"Correcto. ":"No exactamente. ") + item.f;
         if(done === Q.length) $("score").textContent = "Resultado: "+ok+" de "+Q.length+".";
